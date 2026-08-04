@@ -10,8 +10,14 @@
  * as "nobody got the update". Cheap check, expensive bug.
  *
  * Usage:
- *   node scripts/check-versions.mjs            # consistency only
- *   GITHUB_REF_NAME=v0.2.0 node scripts/…      # also matches against the tag
+ *   node scripts/check-versions.mjs          # consistency only
+ *   RELEASE_TAG=v0.2.0 node scripts/…        # also matches against the tag
+ *
+ * RELEASE_TAG deliberately, not GITHUB_REF_NAME: Actions sets the latter on
+ * every run, and on a branch push it holds the branch name, so CI would
+ * compare "main" against "0.1.0" and fail every build. Only release.yml sets
+ * RELEASE_TAG, and it sets it for both the tag-push and workflow_dispatch
+ * paths — where the ref is a branch but a tag was supplied as an input.
  */
 
 import { readFileSync } from "node:fs";
@@ -53,12 +59,12 @@ for (const [where, version] of sources) {
   }
 }
 
-// On a tag push GITHUB_REF_NAME is "v0.2.0"; on workflow_dispatch the release
-// job passes the resolved tag in instead of the branch name.
-const tag = process.env.GITHUB_REF_NAME;
+const tag = process.env.RELEASE_TAG;
 if (tag) {
-  const tagVersion = tag.replace(/^v/, "");
-  if (tagVersion !== reference) {
+  if (!/^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(tag)) {
+    // A malformed tag must not silently pass the comparison below.
+    problems.push(`RELEASE_TAG "${tag}" is not a v-prefixed semver tag`);
+  } else if (tag.slice(1) !== reference) {
     problems.push(`tag ${tag} does not match version ${reference}`);
   }
 }
