@@ -1,0 +1,146 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag (e.g. v0.2.0 or v0.2.0-rc.1)"
+        required: true
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.platform }})
+    # Expose the resolved tag so `publish` gates on the *tag*, not on
+    # github.ref_name — which is the branch name under workflow_dispatch and
+    # would let a manual "v0.2.0-rc.1" run auto-publish.
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    strategy:
+      fail-fast: false
+      # Sequential on purpose: tauri-action merges each platform's entry into a
+      # single latest.json on the release. Parallel runs read-modify-write that
+      # file concurrently and silently drop platforms, which shows up later as
+      # "the updater says offline" on whichever platform lost the race.
+      max-parallel: 1
+      matrix:
+        include:
+          # macOS is built per-arch rather than as a universal binary: the
+          # universal target emits only a .dmg, with no signed .app.tar.gz for
+          # the updater, so macOS would be missing from latest.json entirely.
+          - platform: macos-aarch64
+            runner: macos-14
+            rust-target: aarch64-apple-darwin
+            tauri-args: "--target aarch64-apple-darwin"
+          - platform: macos-x64
+            runner: macos-14
+            rust-target: x86_64-apple-darwin
+            tauri-args: "--target x86_64-apple-darwin"
+          - platform: windows
+            runner: windows-latest
+            rust-target: ""
+            tauri-args: ""
+          - platform: linux
+            runner: ubuntu-22.04
+            rust-target: ""
+            tauri-args: ""
+
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version tag
+        id: version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: .
+
+      - name: Linux dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev \
+            libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev
+
+      - name: Install JS deps
+        run: pnpm install --frozen-lockfile
+
+      # Guards the failure mode where tauri.conf.json lags the tag, the release
+      # publishes under the old version, and every installed copy concludes it
+      # is already current.
+      - name: Versions match the tag
+        env:
+          GITHUB_REF_NAME: ${{ steps.version.outputs.tag }}
+        run: node scripts/check-versions.mjs
+
+      - name: Typecheck
+        run: pnpm -r typecheck
+
+      - name: Rust tests
+        run: cargo test --workspace --locked
+
+      - name: Build, sign, upload
+        uses: tauri-apps/tauri-action@v0
+        env:
+          # Required for tauri-action to upload artifacts to the release.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Minisign key that signs the updater payloads. The matching public
+          # key is baked into tauri.conf.json; if these ever diverge, clients
+          # reject every update as unsigned.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ steps.version.outputs.tag }}
+          releaseName: "Atlas ${{ steps.version.outputs.tag }}"
+          releaseBody: |
+            Install instructions: [docs/INSTALL.md](https://github.com/dgerm17/atlas/blob/${{ steps.version.outputs.tag }}/docs/INSTALL.md)
+          releaseDraft: true
+          prerelease: ${{ contains(steps.version.outputs.tag, '-') }}
+          projectPath: apps/desktop
+          args: ${{ matrix.tauri-args }}
+          # Point the Windows updater at the NSIS installer rather than the
+          # MSI; installMode is currentUser, so updates apply without elevation.
+          updaterJsonPreferNsis: true
+
+  publish:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    # Only stable tags auto-publish. Anything with a prerelease suffix stays a
+    # draft for a human to promote.
+    if: ${{ !contains(needs.build.outputs.tag, '-') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Promote draft to published
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.build.outputs.tag }}
+        run: gh release edit "${RELEASE_TAG}" --draft=false

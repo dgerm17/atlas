@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vite/client", "node"],
+    "baseUrl": ".",
+    "paths": {
+      "@atlas/lib": ["../../packages/lib/src"],
+      "@atlas/model": ["../../packages/model/src"],
+      "@atlas/store": ["../../packages/store/src"],
+      "@atlas/ui": ["../../packages/ui/src"]
+    }
+  },
+  "include": ["src", "vite.config.ts", "tailwind.config.ts"]
+}

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "atlas-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@atlas/desktop", "vite:dev"],
+      "port": 1430
+    }
+  ]
+}

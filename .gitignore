@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+target/
+.turbo/
+apps/desktop/src-tauri/gen/schemas/
+
+# Tauri updater signing keys — NEVER commit these.
+# The private key lives in the GitHub Actions secret TAURI_SIGNING_PRIVATE_KEY.
+*.key
+!*.key.pub
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*

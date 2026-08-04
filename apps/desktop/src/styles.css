@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-atlas-base text-atlas-text antialiased;
+    font-family:
+      "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    /* The shell owns all scrolling; a bouncing document under a fixed rail
+       looks broken in a desktop window. */
+    overflow: hidden;
+  }
+
+  /* Tabular figures everywhere numbers are compared column-to-column. */
+  .numeric {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-atlas-blue-bright ring-offset-2 ring-offset-atlas-base;
+  }
+}
+
+@layer utilities {
+  .scroll-area {
+    scrollbar-width: thin;
+    scrollbar-color: #2a3342 transparent;
+  }
+  .scroll-area::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .scroll-area::-webkit-scrollbar-thumb {
+    background-color: #2a3342;
+    border-radius: 6px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  .scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}

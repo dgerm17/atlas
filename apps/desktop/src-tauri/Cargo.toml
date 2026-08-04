@@ -1,0 +1,25 @@
+[package]
+name = "atlas-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Atlas — suspension and vehicle-dynamics workbench."
+
+[lib]
+name = "atlas_desktop_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-single-instance = "2"
+serde = { workspace = true }
+serde_json = { workspace = true }
+atlas-core = { path = "../../../crates/atlas-core" }
+atlas-solve = { path = "../../../crates/atlas-solve" }

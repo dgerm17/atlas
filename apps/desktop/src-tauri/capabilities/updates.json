@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "updates",
+  "description": "Over-the-air update capability. Split out from `default` so the updater IPC surface can be revoked or rescoped on its own — delete this file (or drop `main` from `windows`) and the renderer loses access to plugin:updater at the next build.",
+  "local": true,
+  "windows": ["main"],
+  "permissions": ["updater:default"]
+}

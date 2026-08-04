@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck, test, build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # Version intentionally unset — pnpm/action-setup@v4 reads it from the
+      # root package.json "packageManager" field, and setting both is an error.
+      - uses: pnpm/action-setup@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # Virtual workspace with one shared target/ at the root.
+          workspaces: .
+
+      # Tauri's Linux build needs the webkit stack even for `cargo test`,
+      # because the desktop crate links against it.
+      - name: Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev \
+            libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev
+
+      - name: Install JS deps
+        run: pnpm install --frozen-lockfile
+
+      - name: Versions agree
+        run: node scripts/check-versions.mjs
+
+      - name: Typecheck
+        run: pnpm -r typecheck
+
+      - name: TS tests
+        run: pnpm -r test
+
+      - name: Rust tests
+        run: cargo test --workspace --locked
+
+      - name: Rust lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Rust formatting
+        run: cargo fmt --all --check
+
+      # Proves the frontend bundles; the full Tauri bundle is exercised by the
+      # release workflow rather than on every PR.
+      - name: Frontend build
+        run: pnpm --filter @atlas/desktop vite:build
