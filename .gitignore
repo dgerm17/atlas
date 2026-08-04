@@ -23,3 +23,6 @@ Thumbs.db
 *.log
 npm-debug.log*
 pnpm-debug.log*
+
+# Local screenshot captures from scripts/capture-screenshot.ps1
+.screenshots/
