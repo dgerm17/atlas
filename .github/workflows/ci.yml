@@ -14,15 +14,15 @@ jobs:
     name: Typecheck, test, build
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "22"
 
-      # Version intentionally unset — pnpm/action-setup@v4 reads it from the
+      # Version intentionally unset — pnpm/action-setup@v6 reads it from the
       # root package.json "packageManager" field, and setting both is an error.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
       - uses: dtolnay/rust-toolchain@stable
 
