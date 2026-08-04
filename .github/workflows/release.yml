@@ -56,7 +56,7 @@ jobs:
 
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Resolve version tag
         id: version
@@ -68,11 +68,13 @@ jobs:
             echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "22"
 
-      - uses: pnpm/action-setup@v4
+      # Version intentionally unset — pnpm/action-setup@v6 reads it from the
+      # root package.json "packageManager" field, and setting both is an error.
+      - uses: pnpm/action-setup@v6
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -137,7 +139,7 @@ jobs:
     # draft for a human to promote.
     if: ${{ !contains(needs.build.outputs.tag, '-') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Promote draft to published
         env:
