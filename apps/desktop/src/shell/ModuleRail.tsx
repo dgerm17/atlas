@@ -1,7 +1,7 @@
 import {
-  MODULES,
   SECTIONS,
   SECTION_LABEL,
+  modulesInSection,
   type ModuleId,
   type ModuleMeta,
 } from "@atlas/model";
@@ -108,7 +108,7 @@ export function ModuleRail({
 
       <div className="flex-1 overflow-y-auto scroll-area px-2 pb-2">
         {SECTIONS.map((section) => {
-          const items = MODULES.filter((m) => m.section === section);
+          const items = modulesInSection(section);
           if (items.length === 0) return null;
           return (
             <div key={section} className="mb-3">

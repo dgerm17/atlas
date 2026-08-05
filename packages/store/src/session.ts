@@ -1,4 +1,4 @@
-import type { ModuleId } from "@atlas/model";
+import { type ModuleId, isModuleId } from "@atlas/model";
 import { create } from "zustand";
 
 /** Which sign convention the UI displays coordinates in. Storage is always
@@ -35,9 +35,14 @@ const ACTIVE_MODULE_KEY = "atlas:activeModule";
 function readActiveModule(): ModuleId {
   try {
     const saved = localStorage.getItem(ACTIVE_MODULE_KEY);
-    // Cast is safe enough: an unrecognised value simply renders the module
-    // router's fallback, and the next navigation overwrites it.
-    return (saved as ModuleId | null) ?? "overview";
+    // Validate rather than cast. The router has no fallback arm, so an
+    // unrecognised id renders nothing at all: blank window, no rail item
+    // active, no way back except clearing storage. That is exactly what an
+    // installed copy would do after a module is renamed or removed, so the
+    // check has to live here, at the point the untrusted string enters.
+    if (isModuleId(saved)) return saved;
+    if (saved !== null) forgetActiveModule();
+    return "overview";
   } catch {
     return "overview";
   }
@@ -48,6 +53,15 @@ function writeActiveModule(id: ModuleId): void {
     localStorage.setItem(ACTIVE_MODULE_KEY, id);
   } catch {
     // Private mode / quota — losing the last-open module is not worth a crash.
+  }
+}
+
+/** Drops a stale id so the next launch starts clean instead of re-testing it. */
+function forgetActiveModule(): void {
+  try {
+    localStorage.removeItem(ACTIVE_MODULE_KEY);
+  } catch {
+    // Same reasoning as writeActiveModule.
   }
 }
 

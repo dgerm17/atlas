@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { CORNERS, diagonal, isFront, isLeft } from "../corner";
-import { MODULES, SECTIONS, moduleMeta, modulesInSection } from "../modules";
+import {
+  MODULES,
+  SECTIONS,
+  isModuleId,
+  moduleMeta,
+  modulesInSection,
+} from "../modules";
 
 describe("module registry", () => {
   it("has no duplicate ids", () => {
@@ -27,6 +33,12 @@ describe("module registry", () => {
     // Cast past the union deliberately: this guards the runtime behaviour if
     // ModuleId and MODULES ever drift apart.
     expect(() => moduleMeta("nope" as never)).toThrow(/nope/);
+  });
+
+  it("recognises every registered id and nothing else", () => {
+    for (const m of MODULES) expect(isModuleId(m.id)).toBe(true);
+    for (const junk of ["", "Overview", "torsion-bars", null, undefined, 3, {}])
+      expect(isModuleId(junk)).toBe(false);
   });
 
   it("opens on Overview, which needs no vehicle", () => {

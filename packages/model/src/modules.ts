@@ -1,8 +1,8 @@
 /** Every screen reachable from the module rail.
  *
  *  Adding a module means adding its id here and a matching entry in
- *  {@link MODULES} — the rail, the router and the keyboard shortcuts are all
- *  derived from that one table, so they cannot drift apart. */
+ *  {@link MODULES} — the rail and the router are both derived from that one
+ *  table, so they cannot drift apart. */
 export type ModuleId =
   | "overview"
   | "vehicle"
@@ -127,6 +127,17 @@ export const SECTION_LABEL: Record<ModuleSection, string> = {
 
 /** Section order in the rail. */
 export const SECTIONS: readonly ModuleSection[] = ["define", "analyse", "system"] as const;
+
+/** Narrows an untrusted string — a persisted preference, a deep link — to a
+ *  live {@link ModuleId}.
+ *
+ *  Derived from {@link MODULES} rather than a second list of literals, so a
+ *  module that is renamed or removed stops being recognised in the same commit
+ *  that renames it. Callers are expected to fall back to `"overview"`: a stale
+ *  id must never reach the router, which has no arm for one. */
+export function isModuleId(value: unknown): value is ModuleId {
+  return MODULES.some((m) => m.id === value);
+}
 
 export function moduleMeta(id: ModuleId): ModuleMeta {
   const found = MODULES.find((m) => m.id === id);
