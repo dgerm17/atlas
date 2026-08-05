@@ -1,7 +1,13 @@
 # Roadmap
 
-A living document. Phases are ordered by dependency, not by appetite — each one
-exists because the phases after it cannot be trusted without it.
+A living document. Phases are ordered by dependency — each one exists because
+the phases after it cannot be trusted without it.
+
+**Build order within that is by complexity**, simplest useful calculation
+first. A phase may therefore start before the phase above it finishes, wherever
+the inputs it would inherit can be typed in by hand in the meantime. The
+sequencing below still says what depends on what; it no longer implies that
+nothing in Phase 2 may exist until all of Phase 1 does.
 
 The per-module capability lists live in
 `apps/desktop/src/modules/planned.ts` and are rendered inside the app. This
@@ -48,10 +54,21 @@ camber and roll-centre curves the team already trusts from another tool.
 This is also the first phase that produces numbers an engineer changes at a
 test day.
 
-- Wheel rate and ride rate from spring rate and motion ratio
-- Roll, pitch, heave and warp rates
-- Anti-roll bar rates including blade and drop-link geometry
-- Lateral load transfer distribution, split geometric vs elastic
+**Started ahead of Phase 1, deliberately.** The build order is by complexity,
+not by dependency, so the first thing shipped is the simplest calculation that
+produces a number worth checking. Ride and roll needs hardpoints only insofar
+as it needs a motion ratio and a roll centre height, and both can be typed in
+until Kinematics can derive them. Phase 1 then replaces two inputs rather than
+introducing the calculation.
+
+- ✅ Wheel rate and ride rate from spring rate and motion ratio
+- ✅ Roll rate per axle — springs, bar, and tire in series
+- ✅ Roll gradient, roll axis height at the CG, and the roll moment arm
+- ✅ Lateral load transfer distribution, split geometric / elastic / unsprung
+- Pitch, heave and warp rates
+- Anti-roll bar rates from blade and drop-link geometry, rather than entered
+  as a rate at the wheel
+- Motion ratio as a curve against travel, rather than a single value
 - Damper force–velocity curves and damping ratios per mode
 - Bump stop and packer engagement
 

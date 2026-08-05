@@ -6,9 +6,11 @@ Atlas exists to do one thing well: **iterate every parameter in a vehicle
 package and optimise it against stated criteria.** Define the car, describe
 what "better" means, bound what may move, and let the optimizer search.
 
-> Status: **structural**. The application shell, installer, and update pipeline
-> are built and working. The engineering modules are scoped but not yet
-> implemented — each one states its intended capabilities in-app.
+> Status: **early**. The application shell, installer, and update pipeline are
+> built and working. The first engineering module — ride and roll rates, roll
+> gradient, and lateral load transfer distribution — is implemented and
+> reachable under **Springs & Dampers**. The remaining modules are scoped but
+> not yet implemented, and each one states its intended capabilities in-app.
 
 ## Install
 
@@ -33,6 +35,7 @@ atlas/
 │   └── ui/              Shared presentational components
 ├── crates/
 │   ├── atlas-core/      Shared vocabulary: corners, frames, units, parameters
+│   ├── atlas-elastic/   Ride and roll rates, roll gradient, load transfer
 │   └── atlas-solve/     Studies, objectives, constraints, design-space sampling
 ├── docs/                Install guide, architecture, roadmap
 └── scripts/             Version consistency and bump tooling

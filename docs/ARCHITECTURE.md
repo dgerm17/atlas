@@ -17,6 +17,7 @@ Rust host, and the numerically load-bearing work in standalone Rust crates.
              │  plain Rust calls
 ┌────────────▼─────────────────────┐
 │  crates/atlas-core               │   Vocabulary
+│  crates/atlas-elastic            │   Ride, roll, load transfer
 │  crates/atlas-solve              │   Studies and sampling
 └──────────────────────────────────┘
 ```
@@ -70,6 +71,36 @@ measure cannot silently pass.
 step, a factorial with one level, a study with no design variables — each
 returns a typed `SampleError`. An empty result vector would look identical to
 "evaluated everything, found nothing", which is a much worse failure.
+
+## The elastic package
+
+`atlas_elastic` is the first crate that computes behaviour rather than
+describing vocabulary, and it sets the pattern the later engineering crates
+follow:
+
+- **One input struct, one `solve()`, one output struct.** No builders, no
+  partially-configured state, nothing that can be half-solved.
+- **Invariants live in types, not in call-site discipline.** `MotionRatio` is a
+  newtype with two named constructors — `spring_per_wheel` and
+  `wheel_per_spring` — because the two senses are reciprocals, both are used in
+  conversation, and picking the wrong one changes wheel rate by the fourth
+  power of the ratio without changing anything that looks wrong. Its
+  `Deserialize` runs the validating constructor rather than being derived,
+  since IPC is a way into the type and a type is only as strong as its weakest
+  way in.
+- **A model that cannot answer says so.** If the sprung-mass roll moment
+  exceeds total roll stiffness the linear model has no equilibrium roll angle,
+  and `solve()` returns `RollUnstable` rather than a plausible-looking negative
+  gradient.
+
+Two results are worth knowing when reading the numbers. Axle roll rate puts the
+suspension in series with the tire, because leaving the tire out overstates
+roll stiffness most on exactly the stiff, low-travel cars where the number
+matters. And total load transfer comes out slightly *above* the rigid-body
+value — the rolled sprung mass translates laterally over the roll axis and adds
+moment. That excess is real, it is why the roll-gradient denominator carries
+the `−W_s·H` term, and there are tests pinning both the exact rigid-body case
+(CG on the roll axis) and the sign of the excess.
 
 ## Units and sign conventions
 

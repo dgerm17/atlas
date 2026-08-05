@@ -4,6 +4,7 @@ import type { UpdaterState } from "../lib/use-updater";
 import { ModuleScaffold } from "./ModuleScaffold";
 import { Overview } from "./Overview";
 import { Settings } from "./Settings";
+import { Springs } from "./Springs";
 
 interface RenderArgs {
   id: ModuleId;
@@ -30,11 +31,12 @@ export function renderModule({
       return (
         <Settings updaterState={updaterState} onCheckUpdates={onCheckUpdates} />
       );
+    case "springs":
+      return <Springs />;
     case "vehicle":
     case "kinematics":
     case "compliance":
     case "tires":
-    case "springs":
     case "aero":
     case "steering":
     case "simulation":

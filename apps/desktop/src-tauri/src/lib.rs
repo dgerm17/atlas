@@ -2,8 +2,8 @@
 //!
 //! The Rust side stays thin on purpose: it owns the window, the plugin set,
 //! and the IPC surface that the engineering crates are exposed through. All
-//! vehicle-dynamics work lives in `atlas-core` / `atlas-solve` so it can be
-//! tested and benchmarked without a webview.
+//! vehicle-dynamics work lives in `atlas-core` / `atlas-elastic` /
+//! `atlas-solve` so it can be tested and benchmarked without a webview.
 
 mod commands;
 
@@ -32,6 +32,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
             commands::sweep_preview,
+            commands::ride_roll,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Atlas");

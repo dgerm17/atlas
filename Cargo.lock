@@ -223,6 +223,7 @@ name = "atlas-desktop"
 version = "0.1.0"
 dependencies = [
  "atlas-core",
+ "atlas-elastic",
  "atlas-solve",
  "serde",
  "serde_json",
@@ -233,6 +234,15 @@ dependencies = [
  "tauri-plugin-process",
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
+]
+
+[[package]]
+name = "atlas-elastic"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.19",
 ]
 
 [[package]]

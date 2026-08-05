@@ -14,13 +14,18 @@ export function ModuleScaffold({
   id,
   children,
   showPlanned = true,
+  status,
 }: {
   id: ModuleId;
   children?: ReactNode;
   showPlanned?: boolean;
+  /** Chip in the header. Omit it and a module that has content of its own gets
+   *  no chip; a stub gets "Not built yet". */
+  status?: ReactNode;
 }) {
   const meta = moduleMeta(id);
   const planned = PLANNED[id];
+  const chip = status ?? (children ? null : <Pill tone="accent">Not built yet</Pill>);
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-6">
@@ -31,7 +36,7 @@ export function ModuleScaffold({
             {meta.blurb}
           </p>
         </div>
-        {showPlanned && <Pill tone="accent">Not built yet</Pill>}
+        {chip}
       </header>
 
       {children}

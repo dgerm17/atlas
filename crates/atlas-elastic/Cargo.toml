@@ -1,0 +1,13 @@
+[package]
+name = "atlas-elastic"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Ride and roll rates, and the load transfer they produce, for Atlas."
+
+[dependencies]
+serde = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
